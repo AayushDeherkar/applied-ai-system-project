@@ -106,7 +106,7 @@ reflection.md      -- Project reflection
 
 ```bash
 # Clone the repo
-git clone https://github.com/sandeepvijayarao09/ai110-module2show-pawpal-starter.git
+git clone https://github.com/AayushDeherkar/ai110-module2show-pawpal-starter.git
 cd ai110-module2show-pawpal-starter
 
 # Create virtual environment (optional)
