@@ -290,6 +290,8 @@ The 53 pytest tests from Module 2 are untouched and still pass — the AI layer 
 | Evaluation harness (+2) | `evaluate.py` | 5 scenarios, deterministic assertions, accuracy + average-confidence summary |
 
 ---
+## Demo Link 
+https://www.loom.com/share/47fb45b7a02a4ecaad7c814fe59f08f5
 
 ## Reflection
 
