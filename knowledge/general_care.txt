@@ -1,0 +1,14 @@
+## priority_ordering
+When over-budget, prioritize Critical (1) and High (2) tasks. Medium (3) tasks should fit if possible. Low (4) and Optional (5) tasks are acceptable to defer to a less-busy day.
+
+## time_distribution
+A balanced day spreads tasks across morning, afternoon, and evening rather than clustering them. Recurring tasks (feedings, walks) work best when distributed evenly.
+
+## consistency
+Pets thrive on predictable routines. The same approximate feed/walk times day-to-day matter more for pet wellbeing than the exact length of each interaction.
+
+## owner_capacity
+A realistic daily care budget is 60-180 minutes for a single pet, more for multiple. Sustained over-budget days (over 30% over) are unsustainable; revise the schedule rather than push through.
+
+## task_naming
+Use clear, distinct task titles. Duplicate titles for the same pet make the schedule harder to follow and harder to track completion.

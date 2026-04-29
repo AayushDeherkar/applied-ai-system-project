@@ -1,0 +1,31 @@
+%% PawPal+ AI System Architecture
+%% Render at https://mermaid.live → export PNG → save as assets/architecture.png
+
+flowchart TD
+    User[User<br/>Streamlit UI] --> Sched
+
+    subgraph Det["Deterministic core (unchanged Module 2)"]
+        Sched[Scheduler<br/>greedy + priority]
+        Sched --> Schedule[Schedule<br/>scheduled / skipped tasks]
+    end
+
+    Schedule --> Agent
+
+    subgraph AI["AI layer (new)"]
+        Agent[Agent loop<br/>orchestrator]
+        Agent --> RAG[RAG Retriever<br/>3 signals: species + task-type + emergency]
+        RAG --> KB[(Knowledge files<br/>dog/cat/bird/fish/rabbit<br/>+ emergency_rules<br/>+ general_care)]
+        Agent --> LLM[LLM call<br/>Anthropic Claude<br/>or MOCK_MODE]
+        LLM --> Parse[Parse 3 sections<br/>Analysis / Issues / Recommendations]
+        Parse --> Eval[Evaluator<br/>3 deterministic checks]
+        Eval -- "confidence < 0.7" --> Retry[Refinement prompt]
+        Retry --> LLM
+    end
+
+    Eval --> Out[AgentResult<br/>analysis + issues + recs<br/>+ confidence score<br/>+ retrieved sources]
+    Out --> User
+
+    classDef new fill:#e3f2fd,stroke:#1565c0,stroke-width:2px;
+    classDef existing fill:#f5f5f5,stroke:#666;
+    class Agent,RAG,KB,LLM,Parse,Eval,Retry,Out new;
+    class Sched,Schedule existing;

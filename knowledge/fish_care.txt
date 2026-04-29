@@ -1,0 +1,14 @@
+## feeding
+Most aquarium fish are fed 1-2 times per day, only as much as they eat in 1-2 minutes. Overfeeding is the most common cause of poor water quality and fish death.
+
+## tank_maintenance
+Weekly water changes (10-25%) are essential for most freshwater tanks. Filter cleaning monthly; do not replace filter media all at once (preserves beneficial bacteria).
+
+## water_quality
+Water test (ammonia, nitrite, nitrate, pH) at least weekly for new tanks, biweekly for established ones. Spikes in ammonia or nitrite are emergencies for fish health.
+
+## medication
+Medicating fish requires removing carbon from the filter and may require a hospital tank. Skipped doses can allow disease (ich, fin rot) to progress rapidly.
+
+## observation
+Daily visual checks: are all fish swimming normally, eating, and breathing at a normal rate? Changes are often the first sign of water-quality problems.

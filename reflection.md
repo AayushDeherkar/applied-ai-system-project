@@ -89,3 +89,30 @@ If I had another iteration, I would:
 The most important lesson was that **separation of concerns** makes everything easier. By keeping the scheduling logic in `pawpal_system.py` with zero UI dependencies, the same backend powered the CLI demo, the test suite, and the Streamlit app. When the UI needed changes, the backend didn't change at all. This modularity is what makes real systems maintainable.
 
 ---
+
+## 6. Final-Project AI Layer
+
+This section reflects on the AI extension built for the final project (Module 5).
+
+### a. AI collaboration on this project
+
+**One helpful suggestion.** Early in the planning phase, I drafted an agent loop with three sequential LLM calls — analyze, then critique, then suggest. The AI assistant pushed back: three calls were 3× the cost and latency of one call, and worse, the "critique" step had no real verification because the same model that generated the analysis was being asked whether the analysis was correct. The cleaner design was to do **one structured call** that produces all three sections, then do verification in **deterministic Python** rather than another LLM call. This change made the system both cheaper and more honest about where the reliability actually comes from.
+
+**One flawed suggestion.** While building the `check_no_hallucinated_names` evaluator, the AI initially proposed flagging *every* capitalized word in the LLM output that didn't match a known pet name. This produced a flood of false positives because English sentence-starts ("This", "These", "Per", "Schedule") are capitalized. I had to rewrite the check to only fire on words appearing in *pet-name positions* — after possessives, after "for X", before "needs/is/should". The lesson: an AI suggestion that sounds rigorous can still be naive about how natural language actually behaves.
+
+### b. Limitations and biases
+
+- **LLM hallucination.** Even with the few-shot prompt and the evaluator's hallucination check, the model can still produce plausible-sounding-but-wrong analyses (e.g., misjudging which task is most important). The evaluator catches the easy cases (made-up task names, missing Critical-skip mentions) but cannot judge the *quality* of a recommendation.
+- **Knowledge base bias.** The `knowledge/` files are written from a Western, urban-pet-owner perspective. Care expectations vary by climate, breed, and culture (e.g., outdoor cats vs strictly indoor) and the system doesn't account for this.
+- **Greedy scheduler is still suboptimal.** The AI layer reasons over whatever the scheduler produced; it cannot retroactively suggest a better packing of tasks (a knapsack solver would). If the scheduler skipped a Critical task that *could* have fit by reordering, the AI will dutifully flag it but won't fix the underlying algorithm.
+- **English-only.** Both the prompts and the knowledge files assume English input. A non-English task title would slip past the task-type matcher entirely.
+
+### c. Misuse risk
+
+The biggest misuse risk is **treating the AI's analysis as veterinary advice**. A user could read "Move the heartworm pill earlier" and decide to skip a vet visit. The system mitigates this in three ways: (1) the Streamlit UI shows a "Planning aid only — not veterinary advice" caption above the AI Insights panel, (2) the system prompt explicitly forbids medical advice and tells the model to recommend consulting a vet for medical questions, and (3) the `emergency_rules.txt::limits` snippet is part of the retrievable knowledge so the model is reminded of this constraint when it actually matters.
+
+### d. What surprised me during testing
+
+The most surprising finding was how fragile the "no hallucinated names" check was when I tried to be clever with regex over capitalized words — the false-positive rate was 100% on perfectly valid outputs. The fix (positional patterns: only flag tokens that appear in pet-name *positions*) was simple in retrospect, but it shows how much linguistic structure is hidden in what looks like plain text. It also reinforced the design principle that the **verifier must be more reliable than the thing it verifies** — a noisy verifier is worse than no verifier, because it teaches the user to ignore the warnings.
+
+---

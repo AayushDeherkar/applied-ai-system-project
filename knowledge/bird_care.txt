@@ -1,0 +1,14 @@
+## feeding
+Pet birds need fresh food daily; pellets should make up 60-70% of the diet, with vegetables and limited fruit. Avoid avocado, chocolate, and caffeine, which are toxic. Fresh water must be available at all times.
+
+## socialization
+Most companion birds (parrots, cockatiels, budgies) are highly social and need 1-2 hours of out-of-cage interaction daily. Skipped social time can lead to feather plucking and behavioral issues.
+
+## cage_cleaning
+Cage liners should be changed daily; full cage cleaning weekly. Dirty cages cause respiratory issues, which are a leading cause of bird illness.
+
+## medication
+Birds hide illness well, so medication compliance is critical. Skipped doses of antibiotics or antifungals should be treated as Critical and reported to an avian vet.
+
+## environment
+Birds need 10-12 hours of darkness for sleep. Avoid kitchens (non-stick cookware fumes are fatal) and rooms with strong scents (candles, aerosols).

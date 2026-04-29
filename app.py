@@ -5,11 +5,15 @@ A pet care planning assistant that helps owners schedule daily care tasks
 for their pets using priority-based scheduling algorithms.
 """
 
+import os
+
 import streamlit as st
 from pawpal_system import (
     Task, RecurringTask, Pet, Owner, Scheduler,
     VALID_SPECIES, VALID_SORT_STRATEGIES, PRIORITY_LABELS,
 )
+from ai.agent import run_agent
+from ai import ai_engine
 
 st.set_page_config(page_title="PawPal+", page_icon="🐾", layout="wide")
 
@@ -21,6 +25,8 @@ if "pets" not in st.session_state:
     st.session_state.pets = []
 if "schedule" not in st.session_state:
     st.session_state.schedule = None
+if "ai_result" not in st.session_state:
+    st.session_state.ai_result = None
 
 # ── Sidebar: Owner & Pet Setup ───────────────────────────────────────
 
@@ -129,6 +135,37 @@ with st.sidebar:
         }[s],
     )
 
+    st.divider()
+
+    # AI options
+    st.subheader("AI Insights")
+    # Mock-mode toggle: lets the app run without an API key. Defaults to ON
+    # when no key is detected so the demo always works out-of-the-box.
+    default_mock = not ai_engine.has_api_key()
+    use_mock = st.checkbox(
+        "Use mock AI (no API key needed)",
+        value=default_mock,
+        help="Mock mode generates a deterministic, schedule-aware analysis "
+             "without calling the Anthropic API. Useful for offline demos.",
+    )
+    use_rag = st.checkbox(
+        "Enable RAG retrieval",
+        value=True,
+        help="When off, the AI runs without retrieved knowledge. Toggle to "
+             "see the 'with vs without RAG' difference.",
+    )
+    use_few_shot = st.checkbox(
+        "Use few-shot specialization",
+        value=True,
+        help="When off, the AI runs with a baseline prompt only. Toggle to "
+             "see specialization impact.",
+    )
+    # Apply the toggle. We set the env var before each agent run.
+    if use_mock:
+        os.environ["MOCK_MODE"] = "1"
+    else:
+        os.environ["MOCK_MODE"] = "0"
+
 # ── Main Area ────────────────────────────────────────────────────────
 
 st.title("PawPal+")
@@ -168,13 +205,15 @@ if st.session_state.pets:
 
             scheduler = Scheduler(owner, sort_strategy=sort_strategy)
             schedule = scheduler.build_schedule()
-            st.session_state.schedule = (scheduler, schedule)
+            st.session_state.schedule = (scheduler, schedule, owner)
+            # Reset AI result so the user must re-trigger after a new schedule.
+            st.session_state.ai_result = None
         except ValueError as e:
             st.error(str(e))
 
     # Display schedule results
     if st.session_state.schedule:
-        scheduler, schedule = st.session_state.schedule
+        scheduler, schedule, owner = st.session_state.schedule
 
         st.subheader("Daily Care Plan")
 
@@ -224,6 +263,94 @@ if st.session_state.pets:
         # Full explanation
         with st.expander("Full Schedule Explanation"):
             st.text(scheduler.explain_schedule(schedule))
+
+        # ── AI Insights panel ────────────────────────────────────────
+        st.divider()
+        st.subheader("AI Insights")
+        st.caption(
+            "Planning aid only — not veterinary advice. For medical concerns, "
+            "consult a vet."
+        )
+
+        run_col, mode_col = st.columns([1, 2])
+        with run_col:
+            run_ai = st.button("Run AI analysis", type="secondary", use_container_width=True)
+        with mode_col:
+            mode_bits = []
+            mode_bits.append("Mock" if use_mock else "Live API")
+            mode_bits.append("RAG on" if use_rag else "RAG off")
+            mode_bits.append("Few-shot on" if use_few_shot else "Few-shot off")
+            st.caption("Mode: " + " · ".join(mode_bits))
+
+        if run_ai:
+            with st.spinner("Running agent (retrieve → analyze → verify → maybe retry)..."):
+                st.session_state.ai_result = run_agent(
+                    schedule, owner,
+                    use_rag=use_rag,
+                    use_few_shot=use_few_shot,
+                )
+
+        ai_result = st.session_state.ai_result
+        if ai_result is not None:
+            # Top-line metrics
+            mcol1, mcol2, mcol3, mcol4 = st.columns(4)
+            with mcol1:
+                st.metric("Confidence", f"{ai_result.confidence:.0%}")
+            with mcol2:
+                st.metric("Retrieved", len(ai_result.retrieved))
+            with mcol3:
+                st.metric("Retry used", "Yes" if ai_result.retry_used else "No")
+            with mcol4:
+                source = "Mock" if ai_result.from_mock else "Live"
+                if ai_result.from_cache:
+                    source += " (cached)"
+                st.metric("Source", source)
+
+            # Reliability checks
+            if ai_result.eval_failed:
+                st.warning(
+                    "Some reliability checks failed even after retry: "
+                    + "; ".join(ai_result.eval_failed)
+                )
+            else:
+                st.success(
+                    "All reliability checks passed: "
+                    + ", ".join(ai_result.eval_passed)
+                )
+
+            # Three "agent steps" -- formatted from one structured response
+            with st.expander("[Agent Step 1] Analysis", expanded=True):
+                st.write(ai_result.analysis or "_(empty)_")
+            with st.expander("[Agent Step 2] Issues", expanded=True):
+                st.write(ai_result.issues or "_(empty)_")
+            with st.expander("[Agent Step 3] Recommendations", expanded=True):
+                st.write(ai_result.recommendations or "_(empty)_")
+
+            # Transparency: show what the retriever pulled in
+            if ai_result.retrieved:
+                with st.expander(f"Retrieved knowledge ({len(ai_result.retrieved)} snippets)"):
+                    for s in ai_result.retrieved:
+                        st.markdown(
+                            f"**`{s.source}` :: {s.heading}**  \n"
+                            f"_match: {s.match_reason}_  \n"
+                            f"{s.body}"
+                        )
+            else:
+                st.info(
+                    "RAG was disabled or no snippets matched — analysis ran "
+                    "without retrieved knowledge."
+                )
+
+            with st.expander("Run details"):
+                st.write({
+                    "latency_ms": round(ai_result.latency_ms, 1),
+                    "from_mock": ai_result.from_mock,
+                    "from_cache": ai_result.from_cache,
+                    "retry_used": ai_result.retry_used,
+                    "use_rag": ai_result.use_rag,
+                    "use_few_shot": ai_result.use_few_shot,
+                    "error": ai_result.error,
+                })
 
 else:
     st.info(

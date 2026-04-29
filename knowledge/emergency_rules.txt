@@ -1,0 +1,14 @@
+## skipped_critical
+Any task with priority 1 (Critical) that was skipped must be flagged in the analysis. The owner must be alerted to address it before end of day, even if it requires increasing the time budget or deferring lower-priority tasks.
+
+## skipped_medication
+Skipped medication tasks are treated as Critical regardless of their nominal priority. Time-sensitive medications (heartworm, insulin, seizure, thyroid, GI motility) cannot be made up by doubling the next dose -- always consult a vet for missed-dose protocols.
+
+## over_budget_threshold
+When the schedule is over-budget by more than 30%, the time allocation itself is the root issue. Recommend either increasing the available minutes or removing optional tasks, rather than rearranging.
+
+## escalation
+Repeated daily skipping of the same task (3+ days) signals a systemic mismatch between owner availability and pet needs. Recommend either rehoming-of-task (pet sitter, family member) or a long-term schedule change.
+
+## limits
+The PawPal+ analysis is a planning aid, not veterinary advice. Any signs of illness (changes in appetite, behavior, breathing, elimination) should prompt a vet consultation, not a schedule adjustment.

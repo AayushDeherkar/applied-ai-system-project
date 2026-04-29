@@ -1,0 +1,17 @@
+## feeding
+Most adult cats eat 2-3 small meals per day. Free-feeding is common but can lead to obesity in indoor cats. Wet food once daily helps with hydration. Always provide fresh water; cats often prefer running water from a fountain.
+
+## litter
+Litter boxes should be scooped at least once per day. The general rule is one box per cat plus one extra. Skipped litter cleaning is not life-threatening short-term but can cause cats to eliminate outside the box.
+
+## play
+Indoor cats need daily play to prevent boredom and obesity. Two short play sessions (10-15 minutes) are better than one long one. Wand toys and puzzle feeders work well.
+
+## grooming
+Short-haired cats self-groom and need only occasional brushing. Long-haired breeds (Persian, Maine Coon) need daily brushing to prevent mats. Hairball control through diet or brushing is helpful for all cats.
+
+## medication
+Cats are sensitive to many medications and dosing must be exact. Skipped doses of insulin, thyroid, or seizure medications are emergencies and should be treated as Critical.
+
+## vet_visits
+Indoor cats should still have annual vet checkups; senior cats (10+) twice yearly. Watch for hidden signs of illness: changes in appetite, litter habits, or grooming behavior.
